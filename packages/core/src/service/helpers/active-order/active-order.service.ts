@@ -119,7 +119,10 @@ export class ActiveOrderService {
             }
 
             if (order && ctx.session) {
-                await this.sessionService.setActiveOrder(ctx, ctx.session, order);
+                // Only set the active order if it has changed to avoid unnecessary database operations
+                if (ctx.session.activeOrderId !== order.id) {
+                    await this.sessionService.setActiveOrder(ctx, ctx.session, order);
+                }
             }
         }
         return order || undefined;
